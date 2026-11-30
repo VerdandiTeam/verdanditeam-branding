@@ -183,6 +183,17 @@ Page {
         { match: "^(therm3_s|skin_virtual|case_virtual)$", group: "hidden" }
     ]
 
+    readonly property var f21proRules: [
+        { match: "^mtktscpu$", group: "cpu", label: qsTr("CPU") },
+        { match: "^tzts(\\d)$", group: "cpu", label: qsTr("SoC sensor %1") },
+        { match: "^mtktsbtsmdpa$", group: "modem", label: qsTr("Amplifier board sensor") },
+        { match: "^(mtktsbattery|battery)$", group: "battery", label: qsTr("Battery") },
+        { match: "^mtktsAP$", group: "board", label: qsTr("SoC board sensor") },
+        { match: "^mtktspmic$", group: "board", label: qsTr("Main PMIC") },
+        { match: "^mt6357tsbuck(\\d)$", group: "board", label: qsTr("PMIC buck converter %1") },
+        { match: "^(mtktswmt|mtktsdctm|mtktspa|mtktscharger|mtk-(master|slave)-charger|tzimgs\\d)$", group: "hidden" }
+    ]
+
     readonly property var deviceZoneRules: ({
         "victara": msm8974Rules,
         "miami": miamiOnlyRules.concat(blairRules),
@@ -193,7 +204,8 @@ Page {
         "fajita": sdm845Rules,
         "thea": msm8226Rules,
         "titan": titanOnlyRules.concat(msm8226Rules),
-        "crown": mt8163Rules
+        "crown": mt8163Rules,
+        "f21pro": f21proRules
     })
 
     readonly property var deviceHwmonRules: ({
