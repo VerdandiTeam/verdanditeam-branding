@@ -2,6 +2,7 @@ import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.DBus 2.0
 import org.nemomobile.systemsettings 1.0
+import QtGraphicalEffects 1.0
 
 Page {
     id: page
@@ -44,9 +45,9 @@ Page {
     }
 
 
-    // I realise too late that this function could basically be avoided if I just asked Mihau for 
+    // I realise too late that this function could basically be avoided if I just asked Mihau for
     // the device obs (or github) url to be added to the api...
- 
+
     function fetchDeviceSources(onResult) {
         function parseRepo(repos) {
             if (!repos) return null
@@ -70,7 +71,7 @@ Page {
                             obsUrl: project ? ("https://build.sailfishos.org/project/show/" + project) : ""
                         }
                     }
-                } 
+                }
             }
             return null
         }
@@ -110,17 +111,30 @@ Page {
             spacing: Theme.paddingLarge
 
             PageHeader {
-                title: qsTr("Your Verdanditeam Port")
+                title: qsTr("About this Port")
             }
 
-            Image {
+            Item {
+                width: parent.width - (Theme.paddingLarge * 2)
+                height: Theme.iconSizeExtraLarge
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: Theme.iconSizeExtraLarge * 2
-                height: width
-                fillMode: Image.PreserveAspectFit
-                source: Qt.resolvedUrl("verdanditeam-logo.svg")
-                sourceSize.width: width
-                sourceSize.height: height
+
+                Image {
+                    id: logo
+                    anchors.fill: parent
+                    fillMode: Image.PreserveAspectFit
+                    source: Qt.resolvedUrl("verdanditeam.svg")
+                    sourceSize.width: width
+                    sourceSize.height: height
+                    visible: false
+                }
+
+                ColorOverlay {
+                    anchors.fill: logo
+                    source: logo
+                    color: Theme.primaryColor
+                }
+
             }
 
             DetailItem {
@@ -168,7 +182,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
-                text: qsTr("If you need help, want to report a bug, or are looking to contribute, please reach out in your device's forum topic, join the \"SailfishOS Fan Club\" group on Telegram, or contact your port's developer.")
+                text: qsTr("If you have any questions, need help, or are looking to contribute, we are happy to chat. Continued support for our users and our community is part of the quality we provide with Verdanditeam ports.")
             }
 
             Row {
