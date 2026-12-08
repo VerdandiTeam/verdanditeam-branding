@@ -44,38 +44,36 @@ Page {
         doc.send()
     }
 
-
-    // I realise too late that this function could basically be avoided if I just asked Mihau for
-    // the device obs (or github) url to be added to the api...
-
     function fetchDeviceSources(onResult) {
         function parseRepo(repos) {
             if (!repos) return null
-            // look thru da repos
+
             for (var i = 0; i < repos.length; i++) {
                 var repo = repos[i]
-                // get adaption-community, strip everything bar the obs project path
-                if (repo && repo[0] === "adaptation-community" && repo[1]) {
-                    var project = repo[1]
+                var isCommunityAdaptation = repo && repo[0] === "adaptation-community" && repo[1]
+
+                if (isCommunityAdaptation) {
+                    var obsRepo = repo[1]
+                    var obsProject = obsRepo
                         .replace(/^https?:\/\/[^/]+\/obs\//, "")
                         .replace(/\/+$/, "")
                         .replace(/\/[^/]*$/, "")
                         .replace(/\//g, "")
 
-                    var parts = project.split(":").filter(function(p) { return p.length > 0 })
+                    var parts = obsProject.split(":").filter(function(p) { return p.length > 0 })
                     var hwIndex = parts.indexOf("hw")
 
                     if (hwIndex !== -1 && parts.length > hwIndex + 2) {
                         return {
                             device: parts[hwIndex + 2],
-                            obsUrl: project ? ("https://build.sailfishos.org/project/show/" + project) : ""
+                            obsUrl: obsProject ? ("https://build.sailfishos.org/project/show/" + obsProject) : ""
                         }
                     }
                 }
             }
+
             return null
         }
-
         var empty = { device: "", obsUrl: "" }
 
         ssuDbus.typedCall("listRepos", [{ "type": "b", "value": true }], function(repos) {
@@ -135,6 +133,10 @@ Page {
                     color: Theme.primaryColor
                 }
 
+            }
+
+            SectionHeader {
+                text: qsTr("Port Information")
             }
 
             DetailItem {
