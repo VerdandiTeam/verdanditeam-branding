@@ -113,6 +113,16 @@ Page {
                 title: qsTr("Your Verdanditeam Port")
             }
 
+            Image {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Theme.iconSizeExtraLarge * 2
+                height: width
+                fillMode: Image.PreserveAspectFit
+                source: Qt.resolvedUrl("verdanditeam-logo.svg")
+                sourceSize.width: width
+                sourceSize.height: height
+            }
+
             DetailItem {
                 label: qsTr("Device model")
                 value: deviceInfo.prettyName + " (" + deviceCodename + ")"
@@ -146,19 +156,6 @@ Page {
                 label: qsTr("Port forum topic")
                 value: dataAvailable ? (forumUrl) : "https://forum.sailfishos.org/t/the-verdanditeam-thread/34505"
                 onClicked: Qt.openUrlExternally(dataAvailable ? (forumUrl) : "https://forum.sailfishos.org/t/the-verdanditeam-thread/34505")
-            }
-
-            SectionHeader {
-                text: qsTr("About Verdanditeam")
-            }
-
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.secondaryColor
-                text: qsTr("Verdanditeam is a group dedicated to porting SailfishOS to a range of devices. We pride ourselves on our continued updates and support of our ports.\nThe Verdanditeam name exists to convey trustworthiness and quality in community SailfishOS development.")
             }
 
             SectionHeader {

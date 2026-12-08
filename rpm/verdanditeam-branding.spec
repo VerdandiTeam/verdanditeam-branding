@@ -46,7 +46,7 @@ install -m 0644 settings/battery/*.qml settings/battery/*.js %{buildroot}%{setti
 install -d %{buildroot}%{settingsdir}/pages/verdanditeam-thermal
 install -m 0644 settings/thermal/*.qml %{buildroot}%{settingsdir}/pages/verdanditeam-thermal/
 install -d %{buildroot}%{settingsdir}/pages/verdanditeam-port
-install -m 0644 settings/port/*.qml %{buildroot}%{settingsdir}/pages/verdanditeam-port/
+install -m 0644 settings/port/*.svg settings/port/*.qml %{buildroot}%{settingsdir}/pages/verdanditeam-port/
 install -d %{buildroot}%{settingsdir}/entries
 install -m 0644 settings/entries/*.json %{buildroot}%{settingsdir}/entries/
 
