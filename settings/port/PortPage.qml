@@ -139,15 +139,18 @@ Page {
                 text: qsTr("Port Information")
             }
 
-            DetailItem {
-                label: qsTr("Device model")
-                value: deviceInfo.prettyName + " (" + deviceCodename + ")"
-            }
+	    Grid {
+                x: Theme.horizontalPageMargin
+                columns: 2
+                columnSpacing: Theme.paddingMedium
+                rowSpacing: Theme.paddingMedium
 
-            DetailItem {
-                label: qsTr("Port developer")
-                value: dataAvailable ? (authorName) : qsTr("Unknown")
-            }
+                Label { text: qsTr("Device model"); font.pixelSize: Theme.fontSizeMedium; color: Theme.primaryColor }
+                Label { text: deviceInfo.prettyName + (deviceCodename ? " (" + deviceCodename + ")" : ""); font.pixelSize: Theme.fontSizeMedium; color: Theme.highlightColor }
+
+                Label { text: qsTr("Port developer"); font.pixelSize: Theme.fontSizeMedium; color: Theme.primaryColor }
+                Label { text: dataAvailable ? authorName : qsTr("Unknown"); font.pixelSize: Theme.fontSizeMedium; color: Theme.highlightColor }
+	    }
 
             SectionHeader {
                 text: qsTr("Port Resources")
