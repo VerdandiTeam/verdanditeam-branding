@@ -136,7 +136,7 @@ Page {
             }
 
             SectionHeader {
-                text: qsTr("Port Information")
+                text: qsTr("Information")
             }
 
 	    Grid {
@@ -148,31 +148,31 @@ Page {
                 Label { text: qsTr("Device model"); font.pixelSize: Theme.fontSizeMedium; color: Theme.primaryColor }
                 Label { text: deviceInfo.prettyName + (deviceCodename ? " (" + deviceCodename + ")" : ""); font.pixelSize: Theme.fontSizeMedium; color: Theme.highlightColor }
 
-                Label { text: qsTr("Port developer"); font.pixelSize: Theme.fontSizeMedium; color: Theme.primaryColor }
+                Label { text: qsTr("Developer"); font.pixelSize: Theme.fontSizeMedium; color: Theme.primaryColor }
                 Label { text: dataAvailable ? authorName : qsTr("Unknown"); font.pixelSize: Theme.fontSizeMedium; color: Theme.highlightColor }
 	    }
 
             SectionHeader {
-                text: qsTr("Port Resources")
+                text: qsTr("Resources")
             }
 
             ValueButton {
                 width: parent.width
-                label: qsTr("Port webpage")
+                label: qsTr("Webpage")
                 value: dataAvailable ? "https://verdanditeam.com/device/" + deviceInfo.model : "https://verdanditeam.com/device/list"
                 onClicked: Qt.openUrlExternally(dataAvailable ? "https://verdanditeam.com/device/" + deviceInfo.model : "https://verdanditeam.com/device/list")
             }
 
             ValueButton {
                 width: parent.width
-                label: qsTr("Port adaptation sources")
+                label: qsTr("Adaptation sources")
                 value: dataAvailable ? obsProjectUrl : "https://github.com/VerdandiTeam/"
                 onClicked: Qt.openUrlExternally(dataAvailable ? obsProjectUrl : "https://github.com/VerdandiTeam/")
             }
 
             ValueButton {
                 width: parent.width
-                label: qsTr("Port forum topic")
+                label: qsTr("Discussion topic")
                 value: dataAvailable ? (forumUrl) : "https://forum.sailfishos.org/t/the-verdanditeam-thread/34505"
                 onClicked: Qt.openUrlExternally(dataAvailable ? (forumUrl) : "https://forum.sailfishos.org/t/the-verdanditeam-thread/34505")
             }
@@ -195,7 +195,7 @@ Page {
                 spacing: Theme.paddingMedium
 
                 Button {
-                    text: qsTr("Email port developer")
+                    text: qsTr("Email Developer")
                     onClicked: Qt.openUrlExternally("mailto://" + authorEmail)
                 }
 
@@ -217,7 +217,7 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.highlightColor
-                text: qsTr("Thank you for choosing a Verdanditeam port!")
+                text: qsTr("Thank you for choosing Verdanditeam!")
             }
         }
     }
