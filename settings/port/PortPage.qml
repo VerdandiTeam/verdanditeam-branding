@@ -7,6 +7,17 @@ import QtGraphicalEffects 1.0
 Page {
     id: page
 
+    function readLocalFile(path, onDone) {
+        var xhr = new XMLHttpRequest()
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE) {
+                onDone((xhr.status === 200 || xhr.status === 0) ? (xhr.responseText || "") : "")
+            }
+        }
+        xhr.open("GET", "file://" + path)
+        xhr.send()
+    }
+
     DeviceInfo { id: deviceInfo }
 
     property string forumUrl: ""
@@ -15,6 +26,36 @@ Page {
     property bool dataAvailable: false
     property string deviceCodename: ""
     property string obsProjectUrl: ""
+    property string kernelVersion: ""
+    property string androidRelease: ""
+    property string romVersion: ""
+    property string adaptationType: ""
+
+
+    function detectPortVars() {
+        readLocalFile("/proc/version", function(verText) {
+            var match = verText.match(/Linux version\s+([^\s]+)/)
+            if (match && match[1]) {
+                kernelVersion = match[1]
+            }
+        })
+        readLocalFile("/system/build.prop", function(propText) {
+            // FIXME: build.prop is not readable as defaultuser >:(
+
+            var releaseMatch = propText.match(/^ro\.build\.version\.release=(.+)$/m)
+            var romVersionMatch = propText.match(/^(?:ro\.lineage\.version|ro\.cm\.version|ro\.modversion)=(.+)$/m)
+
+            console.log(releaseMatch && releaseMatch[1] ? releaseMatch[1].trim() : "")
+            console.log(romVersionMatch && romVersionMatch[1] ? romVersionMatch[1].trim() : "")
+        })
+        readLocalFile("/usr/lib/systemd/system/droid-hal-init.service", function(content) {
+            if (content && content.trim().length > 0) {
+                adaptationType = "Hybris"
+            } else {
+                adaptationType = "Mainline"
+            }
+        })
+    }
 
     DBusInterface {
         id: ssuDbus
@@ -94,6 +135,7 @@ Page {
             obsProjectUrl = dev.obsUrl
         })
         fetchPortData()
+        detectPortVars()
     }
 
     allowedOrientations: Orientation.All
@@ -139,42 +181,76 @@ Page {
                 text: qsTr("Information")
             }
 
-	    Grid {
-                x: Theme.horizontalPageMargin
-                columns: 2
-                columnSpacing: Theme.paddingMedium
-                rowSpacing: Theme.paddingMedium
+            Column {
+                width: parent.width
+                spacing: 0
 
-                Label { text: qsTr("Device model"); font.pixelSize: Theme.fontSizeMedium; color: Theme.primaryColor }
-                Label { text: deviceInfo.prettyName + (deviceCodename ? " (" + deviceCodename + ")" : ""); font.pixelSize: Theme.fontSizeMedium; color: Theme.highlightColor }
+                DetailItem {
+                    label: qsTr("Manufacturer")
+                    value: deviceInfo.manufacturer || qsTr("Unknown")
+                }
 
-                Label { text: qsTr("Developer"); font.pixelSize: Theme.fontSizeMedium; color: Theme.primaryColor }
-                Label { text: dataAvailable ? authorName : qsTr("Unknown"); font.pixelSize: Theme.fontSizeMedium; color: Theme.highlightColor }
-	    }
+                DetailItem {
+                    label: qsTr("Device model")
+                    value: deviceInfo.prettyName
+                }
+
+                DetailItem {
+                    label: qsTr("Codename")
+                    value: deviceCodename ? deviceCodename : qsTr("Unknown")
+                }
+
+                DetailItem {
+                    label: qsTr("Developer")
+                    value: dataAvailable ? authorName : qsTr("Unknown")
+                }
+
+                DetailItem {
+                    label: qsTr("Adaptation type")
+                    value: adaptationType ? adaptationType : qsTr("Unknown")
+                }
+
+                DetailItem {
+                    label: qsTr("Android base")
+                    value: androidRelease ? "Android " + androidRelease + (romVersion ? "\n" + romVersion : "") : qsTr("Unknown")
+                }
+
+                DetailItem {
+                    label: qsTr("Kernel version")
+                    value: kernelVersion ? kernelVersion : qsTr("Unknown")
+                }
+
+            }
 
             SectionHeader {
                 text: qsTr("Resources")
             }
 
-            ValueButton {
+            Column {
                 width: parent.width
-                label: qsTr("Webpage")
-                value: dataAvailable ? "https://verdanditeam.com/device/" + deviceInfo.model : "https://verdanditeam.com/device/list"
-                onClicked: Qt.openUrlExternally(dataAvailable ? "https://verdanditeam.com/device/" + deviceInfo.model : "https://verdanditeam.com/device/list")
-            }
+                spacing: Theme.paddingMedium
 
-            ValueButton {
-                width: parent.width
-                label: qsTr("Adaptation sources")
-                value: dataAvailable ? obsProjectUrl : "https://github.com/VerdandiTeam/"
-                onClicked: Qt.openUrlExternally(dataAvailable ? obsProjectUrl : "https://github.com/VerdandiTeam/")
-            }
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    preferredWidth: Theme.buttonWidthLarge
+                    text: qsTr("Port webpage")
+                    onClicked: Qt.openUrlExternally(dataAvailable ? "https://verdanditeam.com/device/" + deviceInfo.model : "https://verdanditeam.com/device/list")
+                }
 
-            ValueButton {
-                width: parent.width
-                label: qsTr("Discussion topic")
-                value: dataAvailable ? (forumUrl) : "https://forum.sailfishos.org/t/the-verdanditeam-thread/34505"
-                onClicked: Qt.openUrlExternally(dataAvailable ? (forumUrl) : "https://forum.sailfishos.org/t/the-verdanditeam-thread/34505")
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    preferredWidth: Theme.buttonWidthLarge
+                    text: qsTr("Adaptation sources")
+                    enabled: obsProjectUrl !== ""
+                    onClicked: Qt.openUrlExternally(dataAvailable ? obsProjectUrl : "https://github.com/VerdandiTeam/")
+                }
+
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    preferredWidth: Theme.buttonWidthLarge
+                    text: qsTr("Discussion topic")
+                    onClicked: Qt.openUrlExternally(dataAvailable ? (forumUrl) : "https://forum.sailfishos.org/t/the-verdanditeam-thread/34505")
+                }
             }
 
             SectionHeader {
@@ -186,7 +262,7 @@ Page {
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
-                color: Theme.secondaryColor
+                color: Theme.highlightColor
                 text: qsTr("If you have any questions, need help, or are looking to contribute, we are happy to chat. Continued support for our users and our community is part of the quality we provide with Verdanditeam ports.")
             }
 
@@ -216,7 +292,7 @@ Page {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.highlightColor
+                color: Theme.secondaryColor
                 text: qsTr("Thank you for choosing Verdanditeam!")
             }
         }
