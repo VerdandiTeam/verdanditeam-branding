@@ -26,6 +26,10 @@ remaining, battery health, cycle count and charger details, read from
 Settings → System → Temperatures shows the device's thermal sensors with
 per-device labels, grouped by component, against their throttling limits.
 
+Settings → Info → About this Port shows information about Verdanditeam,
+how you can contact us, and where to find further details about the software
+running on your phone.
+
 Sailfish Browser gets VerdandiTeam bookmarks and search engines.
 
 No files of jolla-settings-system are touched; removing this package brings
@@ -35,12 +39,18 @@ the stock Battery page back.
 %setup -q
 
 %build
+%qmake5
+%make_build
 
 %install
+rm -rf %{buildroot}
+%qmake5_install
 install -d %{buildroot}%{settingsdir}/pages/verdanditeam-battery
 install -m 0644 settings/battery/*.qml settings/battery/*.js %{buildroot}%{settingsdir}/pages/verdanditeam-battery/
 install -d %{buildroot}%{settingsdir}/pages/verdanditeam-thermal
 install -m 0644 settings/thermal/*.qml %{buildroot}%{settingsdir}/pages/verdanditeam-thermal/
+install -d %{buildroot}%{settingsdir}/pages/verdanditeam-port
+install -m 0644 settings/port/*.svg settings/port/*.qml %{buildroot}%{settingsdir}/pages/verdanditeam-port/
 install -d %{buildroot}%{settingsdir}/entries
 install -m 0644 settings/entries/*.json %{buildroot}%{settingsdir}/entries/
 
@@ -50,10 +60,15 @@ install -d %{buildroot}%{_datadir}/sailfish-browser/default-content
 install -m 0644 browser/default-content/bookmarks.json %{buildroot}%{_datadir}/sailfish-browser/default-content/
 
 %files
+%defattr(-,root,root,-)
+%{_libdir}/qt5/qml/com/verdanditeam/branding/libverdandibrandingplugin.so
+%{_libdir}/qt5/qml/com/verdanditeam/branding/qmldir
 %{settingsdir}/pages/verdanditeam-battery
 %{settingsdir}/pages/verdanditeam-thermal
+%{settingsdir}/pages/verdanditeam-port
 %{settingsdir}/entries/verdanditeam-battery.json
 %{settingsdir}/entries/verdanditeam-thermal.json
+%{settingsdir}/entries/verdanditeam-port.json
 %{browsercontentdir}/*.xml
 %dir %{_datadir}/sailfish-browser/default-content
 %{_datadir}/sailfish-browser/default-content/bookmarks.json
