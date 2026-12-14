@@ -12,6 +12,9 @@ Conflicts:  sailfish-content-browser-default
 Obsoletes:  sailfish-content-browser-default
 Obsoletes:  sailfish-content-browser-verdanditeam <= 1.0
 Obsoletes:  verdanditeam-settings-battery <= 0.1.0
+BuildRequires:  pkgconfig(Qt5Core)
+BuildRequires:  pkgconfig(Qt5Qml)
+BuildRequires:  pkgconfig(Qt5Quick)
 
 %define settingsdir %{_datadir}/jolla-settings
 %define browsercontentdir %{_libdir}/mozembedlite/chrome/embedlite/content
