@@ -39,8 +39,12 @@ the stock Battery page back.
 %setup -q
 
 %build
+%qmake5
+%make_build
 
 %install
+rm -rf %{buildroot}
+%qmake5_install
 install -d %{buildroot}%{settingsdir}/pages/verdanditeam-battery
 install -m 0644 settings/battery/*.qml settings/battery/*.js %{buildroot}%{settingsdir}/pages/verdanditeam-battery/
 install -d %{buildroot}%{settingsdir}/pages/verdanditeam-thermal
@@ -56,6 +60,9 @@ install -d %{buildroot}%{_datadir}/sailfish-browser/default-content
 install -m 0644 browser/default-content/bookmarks.json %{buildroot}%{_datadir}/sailfish-browser/default-content/
 
 %files
+%defattr(-,root,root,-)
+%{_libdir}/qt5/qml/com/verdanditeam/branding/libverdandibrandingplugin.so
+%{_libdir}/qt5/qml/com/verdanditeam/branding/qmldir
 %{settingsdir}/pages/verdanditeam-battery
 %{settingsdir}/pages/verdanditeam-thermal
 %{settingsdir}/pages/verdanditeam-port

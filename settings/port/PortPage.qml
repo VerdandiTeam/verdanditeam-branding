@@ -3,9 +3,23 @@ import Sailfish.Silica 1.0
 import Nemo.DBus 2.0
 import org.nemomobile.systemsettings 1.0
 import QtGraphicalEffects 1.0
+import com.verdanditeam.branding 1.0
 
 Page {
     id: page
+
+    AndroidInfo { id: androidInfo }
+    DeviceInfo { id: deviceInfo }
+
+
+    property string forumUrl: ""
+    property string authorName: ""
+    property string authorEmail: ""
+    property bool dataAvailable: false
+    property string deviceCodename: ""
+    property string obsProjectUrl: ""
+    property string kernelVersion: ""
+    property string adaptationType: ""
 
     function readLocalFile(path, onDone) {
         var xhr = new XMLHttpRequest()
@@ -18,35 +32,12 @@ Page {
         xhr.send()
     }
 
-    DeviceInfo { id: deviceInfo }
-
-    property string forumUrl: ""
-    property string authorName: ""
-    property string authorEmail: ""
-    property bool dataAvailable: false
-    property string deviceCodename: ""
-    property string obsProjectUrl: ""
-    property string kernelVersion: ""
-    property string androidRelease: ""
-    property string romVersion: ""
-    property string adaptationType: ""
-
-
     function detectPortVars() {
         readLocalFile("/proc/version", function(verText) {
             var match = verText.match(/Linux version\s+([^\s]+)/)
             if (match && match[1]) {
                 kernelVersion = match[1]
             }
-        })
-        readLocalFile("/system/build.prop", function(propText) {
-            // FIXME: build.prop is not readable as defaultuser >:(
-
-            var releaseMatch = propText.match(/^ro\.build\.version\.release=(.+)$/m)
-            var romVersionMatch = propText.match(/^(?:ro\.lineage\.version|ro\.cm\.version|ro\.modversion)=(.+)$/m)
-
-            console.log(releaseMatch && releaseMatch[1] ? releaseMatch[1].trim() : "")
-            console.log(romVersionMatch && romVersionMatch[1] ? romVersionMatch[1].trim() : "")
         })
         readLocalFile("/usr/lib/systemd/system/droid-hal-init.service", function(content) {
             if (content && content.trim().length > 0) {
@@ -56,6 +47,16 @@ Page {
             }
         })
     }
+
+    property string androidRelease: adaptationType === "Hybris" ? androidInfo.getProp("ro.build.version.release") : ""
+    property string romVersion: adaptationType === "Hybris" ? androidInfo.getFirstProp([
+        "ro.lineage.version",
+        "ro.cm.version",
+        "ro.rom.version",
+        "ro.romversion",
+        "ro.build.display.id",
+        "ro.build.version.incremental"
+    ]) : ""
 
     DBusInterface {
         id: ssuDbus
@@ -211,8 +212,18 @@ Page {
                 }
 
                 DetailItem {
+                    visible: adaptationType === "Hybris" && (androidRelease.length > 0 || romVersion.length > 0)
                     label: qsTr("Android base")
-                    value: androidRelease ? "Android " + androidRelease + (romVersion ? "\n" + romVersion : "") : qsTr("Unknown")
+                    value: {
+                        var parts = []
+                        if (androidRelease.length > 0) {
+                            parts.push("Android " + androidRelease)
+                        }
+                        if (romVersion.length > 0) {
+                            parts.push(romVersion)
+                        }
+                        return parts.join("\n")
+                    }
                 }
 
                 DetailItem {
