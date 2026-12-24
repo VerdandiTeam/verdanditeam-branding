@@ -1,0 +1,15 @@
+{
+    "translation_catalog": "settings-info",
+    "entries": [
+        {
+            "path": "system_settings/info/port",
+            "title": "About this Port",
+            "type": "page",
+            "icon": "image://theme/icon-m-device-upload",
+            "order": 271,
+            "params": {
+                "source": "/usr/share/jolla-settings/pages/verdanditeam-port/PortPage.qml"
+            }
+        }
+    ]
+}

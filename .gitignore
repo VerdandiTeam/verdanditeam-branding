@@ -1,3 +1,11 @@
+Makefile
+androidinfo.o
+documentation.list
+libverdandibrandingplugin.so
+moc_androidinfo.cpp
+moc_androidinfo.o
+plugin.moc
+plugin.o
 RPMS/
 *.swp
 # Jolla stock files, kept locally for diffing only
