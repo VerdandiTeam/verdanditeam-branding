@@ -39,7 +39,7 @@ Page {
                 kernelVersion = match[1]
             }
         })
-        readLocalFile("/usr/lib/systemd/system/droid-hal-init.service", function(content) {
+        readLocalFile("/sbin/droid-hal-init", function(content) {
             if (content && content.trim().length > 0) {
                 adaptationType = "Hybris"
             } else {
