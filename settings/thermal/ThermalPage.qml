@@ -187,11 +187,12 @@ Page {
         { match: "^mtktscpu$", group: "cpu", label: qsTr("CPU") },
         { match: "^tzts(\\d)$", group: "cpu", label: qsTr("SoC sensor %1") },
         { match: "^mtktsbtsmdpa$", group: "modem", label: qsTr("Amplifier board sensor") },
+        { match: "^mtktswmt$", group: "wireless", label: qsTr("Wi-Fi"), noReading: -1000 },
         { match: "^(mtktsbattery|battery)$", group: "battery", label: qsTr("Battery") },
         { match: "^mtktsAP$", group: "board", label: qsTr("SoC board sensor") },
         { match: "^mtktspmic$", group: "board", label: qsTr("Main PMIC") },
         { match: "^mt6357tsbuck(\\d)$", group: "board", label: qsTr("PMIC buck converter %1") },
-        { match: "^(mtktswmt|mtktsdctm|mtktspa|mtktscharger|mtk-(master|slave)-charger|tzimgs\\d)$", group: "hidden" }
+        { match: "^(mtktsdctm|mtktspa|mtktscharger|mtk-(master|slave)-charger|tzimgs\\d)$", group: "hidden" }
     ]
 
     readonly property var deviceZoneRules: ({
@@ -385,6 +386,7 @@ Page {
                 label: candidate.classified.label,
                 order: candidate.classified.order,
                 divisor: _divisorFor(rule),
+                noReading: rule.noReading,
                 tripLimit: candidate.tripLimit
             }
 
@@ -413,6 +415,14 @@ Page {
         refresh()
     }
 
+    function _toCelsius(sensor, text) {
+        var raw = parseInt(text, 10)
+        if (text === "" || raw === sensor.noReading)
+            return NaN
+
+        return raw / sensor.divisor
+    }
+
     function refresh() {
         if (_refreshing || _sensors.length === 0)
             return
@@ -423,7 +433,7 @@ Page {
             var updated = {}
 
             _sensors.forEach(function(sensor, index) {
-                updated[sensor.id] = texts[index] === "" ? NaN : parseInt(texts[index], 10) / sensor.divisor
+                updated[sensor.id] = _toCelsius(sensor, texts[index])
             })
 
             temperatures = updated

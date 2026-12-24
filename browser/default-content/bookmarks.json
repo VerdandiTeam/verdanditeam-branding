@@ -6,6 +6,12 @@
         "url": "https://jolla.com/"
     },
     {
+        "favicon": "file:///usr/share/sailfish-browser/default-content/verdanditeam.svg",
+        "hasTouchIcon": true,
+        "title": "VerdandiTeam",
+        "url": "https://verdanditeam.com/"
+    },
+    {
         "favicon": "image://theme/icon-launcher-jollashop",
         "hasTouchIcon": true,
         "title": "Online Shop",
@@ -14,8 +20,8 @@
     {
         "favicon": "image://theme/icon-launcher-jollacare",
         "hasTouchIcon": true,
-        "title": "VerdandiTeam",
-        "url": "https://verdanditeam.com/"
+        "title": "Support",
+        "url": "https://docs.sailfishos.org/Support/"
     },
     {
         "favicon": "image://theme/icon-launcher-jollacommunity",

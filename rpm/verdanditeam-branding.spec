@@ -7,6 +7,7 @@ Source0:    %{name}-%{version}.tar.gz
 Requires:   jolla-settings-system >= 1.2.95
 Requires:   qt5-qtdeclarative-import-folderlistmodel
 Requires:   sailfish-content-graphics
+Requires:   qt5-qtsvg-plugin-imageformat-svg
 Provides:   sailfish-content-browser
 Conflicts:  sailfish-content-browser-default
 Obsoletes:  sailfish-content-browser-default
@@ -60,7 +61,7 @@ install -m 0644 settings/entries/*.json %{buildroot}%{settingsdir}/entries/
 install -d %{buildroot}%{browsercontentdir}
 install -m 0644 browser/search-engines/*.xml %{buildroot}%{browsercontentdir}/
 install -d %{buildroot}%{_datadir}/sailfish-browser/default-content
-install -m 0644 browser/default-content/bookmarks.json %{buildroot}%{_datadir}/sailfish-browser/default-content/
+install -m 0644 browser/default-content/bookmarks.json browser/default-content/verdanditeam.svg %{buildroot}%{_datadir}/sailfish-browser/default-content/
 
 %files
 %defattr(-,root,root,-)
@@ -75,3 +76,4 @@ install -m 0644 browser/default-content/bookmarks.json %{buildroot}%{_datadir}/s
 %{browsercontentdir}/*.xml
 %dir %{_datadir}/sailfish-browser/default-content
 %{_datadir}/sailfish-browser/default-content/bookmarks.json
+%{_datadir}/sailfish-browser/default-content/verdanditeam.svg

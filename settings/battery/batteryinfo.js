@@ -267,6 +267,11 @@ var DEVICE_WORKAROUNDS = {
     pipa: {
         powerFromVoltageTimesCurrent: true,
         cycleCountFromChargeBandCounters: true
+    },
+    f21pro: {
+        chargeFullDesignIsPlaceholder: true,
+        chargeFullIsPlaceholder: true,
+        chargeCounterIsPlaceholder: true
     }
 }
 
@@ -287,6 +292,8 @@ function nameplateMah(props) {
 }
 
 function designCapacityMah(batteries, workarounds) {
+    if (workarounds.chargeFullDesignIsPlaceholder)
+        return NaN
     var reported = firstValid(batteries, function (s) { return chargeMah(s.props.CHARGE_FULL_DESIGN) })
     if (!workarounds.designFromBatteryTypeName)
         return reported
@@ -368,9 +375,16 @@ function agreesWithLevel(chargeMahValue, fullMah, level) {
     return Math.abs(100 * chargeMahValue / fullMah - level) <= MAX_REMAINING_CHARGE_LEVEL_MISMATCH
 }
 
-function remainingChargeMatchingLevel(batteries, fullMah, level) {
+function remainingChargeCandidates(props, workarounds) {
+    var candidates = [chargeMah(props.CHARGE_NOW)]
+    if (!workarounds.chargeCounterIsPlaceholder)
+        candidates.push(chargeMah(props.CHARGE_COUNTER))
+    return candidates
+}
+
+function remainingChargeMatchingLevel(batteries, fullMah, level, workarounds) {
     return firstValid(batteries, function (s) {
-        return [chargeMah(s.props.CHARGE_NOW), chargeMah(s.props.CHARGE_COUNTER)].filter(function (charge) {
+        return remainingChargeCandidates(s.props, workarounds).filter(function (charge) {
             return has(charge) && agreesWithLevel(charge, fullMah, level)
         })[0]
     })
@@ -457,7 +471,7 @@ function analyze(supplies, vendorValues, sysfsRoot, codename) {
         info.fullWh = health.fullWh === undefined ? NaN : health.fullWh
     }
 
-    info.nowMah = remainingChargeMatchingLevel(batteries, has(info.fullMah) ? info.fullMah : info.designMah, info.level)
+    info.nowMah = remainingChargeMatchingLevel(batteries, has(info.fullMah) ? info.fullMah : info.designMah, info.level, workarounds)
 
     info.condition = firstKnownProp(batteries, "HEALTH")
     info.cycleCount = highestCycleCount(batteries, workarounds)
